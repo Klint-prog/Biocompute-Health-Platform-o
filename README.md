@@ -26,7 +26,7 @@ This repository currently contains the first scaffold for the platform:
 - Frontend portal scaffold using Next.js.
 - FHIR-oriented integration contracts.
 - Security and LGPD-oriented design notes.
-- GitHub Actions CI workflow.
+- GitHub Actions CI (`.github/workflows/ci.yml`) on push and pull request.
 
 ## Repository Structure
 
@@ -40,20 +40,44 @@ docs/        Architecture, roadmap, security and integration documents
 .github/     CI workflows
 ```
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request:
+
+- **API** (`apps/api`): install `requirements.txt`, compile the package, and import `app.main`. There is no pytest suite yet, so CI does not run pytest.
+- **Web** (`apps/web`): `npm ci` from the committed lockfile, then `npm run build`.
+
 ## Quick Start
+
+Infrastructure only (PostgreSQL, Redis, MinIO and Keycloak). The API and the web portal are not services in this compose file:
 
 ```bash
 cp .env.example .env
-docker compose -f infra/docker/docker-compose.yml up --build
+docker compose -f infra/docker/docker-compose.yml up
 ```
 
-Services planned for local development:
+Run the API and the portal from the repository root:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r apps/api/requirements.txt
+.venv/bin/uvicorn app.main:app --app-dir apps/api --host 0.0.0.0 --port 8000
+```
+
+```bash
+cd apps/web
+npm ci
+npm run dev
+```
+
+Local addresses:
 
 - Web portal: http://localhost:3000
 - API gateway: http://localhost:8000
 - API docs: http://localhost:8000/docs
 - Keycloak: http://localhost:8080
-- MinIO console: http://localhost:9001
+- MinIO API: http://localhost:9100
+- MinIO console: http://localhost:9101
 
 ## License
 
